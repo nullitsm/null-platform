@@ -71,6 +71,7 @@ Source evidence: [frontend snapshot](https://github.com/nullitsm/nullitsm.github
   published commit superseded the partial upload at audit time. Recover the
   original inputs if available; otherwise repair CI on its own branch and
   preserve the intended release checks.
+- **Post-audit upstream update:** API [`f13efd4`](https://github.com/nullitsm/null-itsm-api/commit/f13efd46f762232d83a36d08e55e809f8f08657d) restores the canonical migrations 0020–0025. Preserve these and canonical tests rather than publishing the earlier local fallback schema. Its [CI run](https://github.com/nullitsm/null-itsm-api/actions/runs/47461596610) still stops at missing `requirements.txt` before tests or scans. Rechecking only the remaining startup and historical migration repairs against the new head.
 - Organization GitHub access now works. Frontend [draft PR #1](https://github.com/nullitsm/nullitsm.github.io/pull/1)
   contains the tested local slice (remote tree verified byte-for-byte against
   the local branch). The API recovery and platform register each have their
