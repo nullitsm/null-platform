@@ -198,3 +198,9 @@ workspaces and permissions.
 | Security tests (tenant isolation, role separation, privilege boundaries) | Complete (backend, Phase 1 — 19 platform tests, 54/54 total passing) |
 
 **Backend Phase 1 complete (Nov 25, 2026):** FastAPI modular monolith, PostgreSQL + RLS, Redis/Celery, OIDC-ready auth (local dev JWT; Cognito in production), Argon2id, TOTP MFA, 8-role org RBAC, two-domain org/platform model, append-only audit, docs (DATA_MODEL, API_CONTRACT §7.8 platform namespace, SECURITY, DECISIONS, FRONTEND_INTEGRATION, JS client). Repo `~/workspace/null-itsm-api/`, 7 commits, head `be836d0`; GitHub remote `nullitsm/null-itsm-api` being created and pushed by the parent. Docker NOT available in the VM — compose files are code-only; verification used local PostgreSQL 16 + Redis 7. AWS provisioning, Cognito, staging deployment all still gated on infrastructure approval; nothing provisioned, nothing spent. Phase 2 (ITSM engine + Tier 1: email-to-ticket, self-service portal, advanced SLA, SAML/SCIM, import/export) starts next.
+
+## Unassigned request queue and SLA visibility (Dec 5, 2026)
+
+- Draft [frontend PR #8](https://github.com/nullitsm/nullitsm.github.io/pull/8), stacked on #5: API-mode Requests shows the authenticated organization's unassigned queue, ordered by priority and fetched 50 rows at a time. It displays API-recorded deadlines and breach state. Assignment refreshes the queue; no changes to SLA policy or backend permissions.
+- Verified four browser contracts and a separate Chromium run against disposable FastAPI, PostgreSQL and Redis: an employee requester could not open the queue, another organization could not see the ticket, response and resolution deadlines rendered, and assignment removed the ticket from the queue after reload.
+- No main merge, exposure to real organizations, public deployment or AWS work. Command Center metrics remain the next independent candidate.
