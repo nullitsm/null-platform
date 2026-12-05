@@ -18,7 +18,7 @@ components:
     url: https://github.com/nullitsm/null-itsm-api
     branch: main
     status: in-development
-    notes: "Being built in ~/workspace/null-itsm-api/ (local git). GitHub remote to be created when the Phase 1 foundation lands. Defines the agent API contract (enrollment, heartbeat, job execution, results); the agent implementation lives in its own repo."
+    notes: "GitHub remote verified. Contains API source, tests, frontend integration client, and infrastructure definitions. Defines the endpoint agent contract; the standalone agent repository was not accessible during the audit."
 
   - name: endpoint-agent
     role: "NULL Endpoint Agent — separately managed component: secure device enrollment, device identity, agent authentication, heartbeats, hardware/software/OS inventory, remote management job execution, execution results, signed agent updates"

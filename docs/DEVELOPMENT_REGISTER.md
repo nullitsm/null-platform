@@ -4,7 +4,81 @@ Central register for the whole product. Updated at each phase boundary from
 the component workstreams' reports. Statuses: not started | in progress |
 done | blocked | deferred.
 
-## Components
+## Pre-AWS engineering baseline (2026-12-04 ET)
+
+Current entry. Older entries below are historical and do not represent the
+current source, tests, or production readiness.
+
+| Repository | Audited main | What is present | Verified gap |
+| --- | --- | --- | --- |
+| [Frontend](https://github.com/nullitsm/nullitsm.github.io) | [89bb950](https://github.com/nullitsm/nullitsm.github.io/commit/89bb950f0d793d7319c583c044b62e06304487e7) | GitHub Pages demo, 21 HTML documents, two shared JS files, an invite-acceptance API path | Most app pages use embedded, divergent demo bootstraps. Sign-in uses browser session state. Tickets/detail and several operational screens use browser data; Command Center and CMDB do not call their embedded API client. No frontend test runner in the audited commit. |
+| [API](https://github.com/nullitsm/null-itsm-api) | [2d0bff5](https://github.com/nullitsm/null-itsm-api/commit/2d0bff54e031ebef7d6e9320122dd52f27c76065) | FastAPI/PostgreSQL routes, migrations and tests for auth, roles, tenant isolation, ticketing, SLAs, workflows, catalog, endpoint records, patching, vulnerabilities, admin, reports, integrations and audit | Source existence is not browser integration or production validation. Live agents, signed update/artifact delivery, SSO session issuance, external adapter behavior, storage, and payment depend on additional code or environment evidence. Review egress policy before enabling tenant-configured external destinations. |
+| [Platform](https://github.com/nullitsm/null-platform) | [1db8554](https://github.com/nullitsm/null-platform/commit/1db8554d18bd38e79f4e495b460e22d9e09ba81f) | Architecture, manifest, and register; no executable product | Agent, integrations, and infrastructure repository URLs returned 404 through the connector; access/existence is unverified. The API repo exists; previous notes calling it pending are obsolete. |
+
+### Application evidence by workstream
+
+| Workstream | Frontend baseline | Existing API foundation | Next verification |
+| --- | --- | --- | --- |
+| Identity and navigation | Browser-only sign-in and copied page guards; invite acceptance calls real API but hands off to demo Command Center | auth, organizations, roles, identity, users | Keep the verified local sign-in/ticket slice separate; connect invite completion, org admin and Command Center, with negative authorization tests. |
+| Service desk | Tickets/detail, requests, changes, problems and catalog hold browser records or show static data | tickets, requests, notifications, sla, assignment_groups, catalog, workflows, changes, problems, portal | Wire ticket detail, ownership and assignment first, then SLA/workflow history, service requests and employee portal; verify tenant-specific actions and errors. |
+| Knowledge and analytics | Knowledge Base starts empty; Analytics has static data and local CSV export | knowledge, reporting, dashboards, exports | Publish from persisted records, verify export permissions, paging, filtering and empty/error states. |
+| Endpoint and vulnerability management | In-memory controls, local CMDB, and unavailable patch/vulnerability actions | agents, endpoints, assets, cmdb, patching, vulnerabilities | Verify authorized enrollment/inventory with a real disposable agent and signed artifacts before enabling actions. Verify authenticated result and audit trail. |
+| Enterprise and platform admin | Users, tenants and audit views are local-only; settings lack durable integration | platform, audit, subscriptions, billing, integrations, webhooks, ops, apikeys | Verify admin grant/MFA boundaries and revocation, attach configured integrations only after destination restrictions, confirm append-only audit and disabled unconfigured providers. |
+| Release and operations | GitHub Pages is a public demo; no deployed backend verified | Docker/CI/Terraform definitions tracked; latest CI is failing before test steps | Restore CI verification, reproducible migrations, isolated backup/restore, and a release checklist; leave AWS untouched. |
+
+Source evidence: [frontend snapshot](https://github.com/nullitsm/nullitsm.github.io/tree/89bb950f0d793d7319c583c044b62e06304487e7), [API routers](https://github.com/nullitsm/null-itsm-api/tree/2d0bff54e031ebef7d6e9320122dd52f27c76065/app/routers), [API development register](https://github.com/nullitsm/null-itsm-api/blob/2d0bff54e031ebef7d6e9320122dd52f27c76065/docs/DEVELOPMENT_REGISTER.md). A route existing in source does not establish safe, complete or deployed behavior.
+
+### Milestones and acceptance
+
+| Milestone | Status | Evidence required to close |
+| --- | --- | --- |
+| M0: Audit the three repositories | Complete | Pinned snapshots and source findings above. |
+| M1: Local sign-in and tickets | Verified in local browser preview | Browser exercises real login, org selection and MFA where required; ticket list/create persists against PostgreSQL; logout revokes session; unsupported demo actions are not available in API mode. |
+| M2: Permissions and service desk | Open | Test role denials and two-org isolation; wire ticket detail, assignment, comments, SLA, workflows, service catalog and customer portal to persisted records. |
+| M3: Enterprise operations | Open | Connect admin, reporting, integrations and audit. Gate unreviewed external destinations and verify provider failures are explicit. |
+| M4: Authorized endpoint lifecycle | Open | Verify authenticated enrollment, inventory and heartbeat, role-scoped patch approvals and compliant job/result audit on test devices; verify signing and key handling before any real rollout. |
+| M5: Deployment readiness | Open | Validate local migrations, recovery/backup, secrets policy, CI gates, operational documentation and release configuration; no provisioning or cloud expenses. |
+
+### Test and review ledger
+
+- **Frontend:** local branch `dot/local-api-integration`, commit
+  `4c620edf5ca8c4d2f00337e32b94e0d01ee94bc0`. Explicit loopback-only sign-in
+  and Requests branch with no demo fallback. Chromium contract suite: **4
+  passed** with intercepted API fixtures, including MFA/organization and
+  password-change steps, permission-aware Requests, refresh, logout, and demo
+  preservation. Separate browser smoke passed the unauthenticated redirect
+  and legacy demo sign-in. Real PostgreSQL/Redis + FastAPI + Chromium
+  verification passed single-org and MFA/multi-org flows, persisted ticket
+  creation/reload, separate-org visibility denial, and API logout with refresh
+  revocation. Standalone real smoke runner committed in `669c393`.
+- **API baseline:** isolated PostgreSQL 16.16 and Redis 7.0.15,
+  `bash scripts/run_tests_locked.sh -q` at `2d0bff5` exited 4 before test
+  collection. Alembic 0001 tried to use current model metadata with missing
+  mailbox OAuth table metadata. Separately, importing `app.main` failed on
+  an empty-204 handler declaration under FastAPI 0.116.2. Local commits
+  `0297ddb` (startup) and `b342b39` (migrations) restored startup, OpenAPI
+  generation, an empty database upgrade to 0020 and a legacy 0019 upgrade
+  that preserved an existing ticket. First full suite after repair:
+  **380 passed / 10 failed**, with notification and platform assertions
+  under investigation on that snapshot. A newer API main, [`2aa9f69`](https://github.com/nullitsm/null-itsm-api/commit/2aa9f691371be6bc07e5ad80e8e13660344aecd6), arrived during the work. It adds canonical tests and two verification scripts but still only includes migrations through 0019. Its unmodified suite repeated the 0001 setup failure. Carrying forward the two verified API startup/schema fixes while retaining all current upstream tests; the register's earlier passing counts are historical.
+  See [API local setup](https://github.com/nullitsm/null-itsm-api/blob/2d0bff54e031ebef7d6e9320122dd52f27c76065/docs/DEV_SETUP.md).
+- **API CI:** [run 47460807547](https://github.com/nullitsm/null-itsm-api/actions/runs/47460807547)
+  failed at dependency installation and audit input, before pytest, lint,
+  OpenAPI, backup/restore, Bandit or gitleaks. Workflow references absent
+  `requirements.txt`, `scripts/check_openapi.py`,
+  `scripts/test_backup_restore.sh`, and `.gitleaks.toml`. Its test script
+  expects a repository-local venv, which the workflow does not create. No
+  published commit superseded the partial upload at audit time. Recover the
+  original inputs if available; otherwise repair CI on its own branch and
+  preserve the intended release checks.
+- Organization GitHub access now works. Frontend [draft PR #1](https://github.com/nullitsm/nullitsm.github.io/pull/1)
+  contains the tested local slice (remote tree verified byte-for-byte against
+  the local branch). The API recovery and platform register each have their
+  own development branch; no changes have been merged.
+- Do not merge into main without approval or provision AWS. The public demo
+  is not evidence of an operational production platform.
+
+## Components (historical)
 
 | Component | Repo | Status |
 | --- | --- | --- |
