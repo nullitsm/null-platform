@@ -204,3 +204,9 @@ workspaces and permissions.
 - Draft [frontend PR #8](https://github.com/nullitsm/nullitsm.github.io/pull/8), stacked on #5: API-mode Requests shows the authenticated organization's unassigned queue, ordered by priority and fetched 50 rows at a time. It displays API-recorded deadlines and breach state. Assignment refreshes the queue; no changes to SLA policy or backend permissions.
 - Verified four browser contracts and a separate Chromium run against disposable FastAPI, PostgreSQL and Redis: an employee requester could not open the queue, another organization could not see the ticket, response and resolution deadlines rendered, and assignment removed the ticket from the queue after reload.
 - No main merge, exposure to real organizations, public deployment or AWS work. Command Center metrics remain the next independent candidate.
+
+## Connected Command Center (Dec 5, 2026)
+
+- Draft [frontend PR #9](https://github.com/nullitsm/nullitsm.github.io/pull/9), stacked on #8. API-mode Requests links to the same existing Command Center layout, which now displays real authorized ticket totals, priority breakdown, the unassigned queue snapshot, and the current user's assignments from the selected organization. Demo sessions and data remain separate; no privilege changes.
+- Verified five Chromium regression tests and a separate Chromium/FastAPI/PostgreSQL/Redis run at API local commit `18d21d5`: created and assigned synthetic requests, checked real counts and assignment rows, confirmed isolation between two disposable organizations, verified requester restrictions, mobile navigation, sign-out, and rejection of a mismatched dashboard response.
+- Still unavailable in this view: service health, change calendar, historical trends, average resolution time, and SLA compliance rates. No main merge, production changes, or AWS activity.
