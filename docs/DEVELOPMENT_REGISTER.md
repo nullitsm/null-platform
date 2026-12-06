@@ -217,3 +217,10 @@ workspaces and permissions.
 - Verified with Chromium, FastAPI, disposable PostgreSQL and Redis: accept a generated invitation, sign in as the technician, assign a ticket from the unassigned queue, reload and see it on the technician dashboard, then remove the membership and verify the existing session loses API and browser access. Rechecked requester note privacy, organization isolation, dashboard authorization, and demo separation.
 - The combined build passed 11 browser contract tests and all 493 locked backend tests locally. Backend warnings remain, including duplicate OpenAPI operation IDs; the test result is not a production release clearance.
 - Existing remote invite recipients still need a reachable, API-backed workspace and an authorized release. The static public preview cannot accept real invitations. No real emails, memberships, deployments, main merges or AWS changes.
+
+## Recovery permissions and zero-cost pilot (Dec 6, 2026)
+
+- [API PR #6](https://github.com/nullitsm/null-itsm-api/pull/6) preserves backup access-control entries; disposable PostgreSQL 16 restored table and function grants, default privileges and tenant policies and passed the focused recovery round trip.
+- [Frontend PR #11](https://github.com/nullitsm/nullitsm.github.io/pull/11) and [API PR #7](https://github.com/nullitsm/null-itsm-api/pull/7) prepare a separate HTTPS-only public pilot. The GitHub Pages demo stays disconnected. The public pilot has no open registration, no outbound mail, a narrow set of routes, and a separately verified application database role.
+- Local TLS, Chromium, FastAPI, PostgreSQL and Redis: synthetic invite and sign-in, queue assignment, dashboard persistence, membership removal and revoked access passed. Unrelated routes stayed unavailable and invite values did not appear in normal API request logs.
+- A Render free-tier pilot was chosen; provider account connection and provider-side database-role checks are pending. No AWS, billing, main merge, existing site change or public deployment.
